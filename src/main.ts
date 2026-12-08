@@ -68,7 +68,6 @@ renderKindsCount();
 src.value = SAMPLE;
 
 function render() {
-  vault.clear();
   const terms = custom.value.split(',').map((t) => t.trim()).filter(Boolean);
   const r = mask(src.value, vault, { enabled: settings.enabled, custom: terms });
   masked = r.text;
@@ -141,9 +140,15 @@ kindsEl.addEventListener('change', (e) => {
   render();
 });
 reply.addEventListener('input', renderRestore);
-$('copy').addEventListener('click', () => copy(masked, 'Masked text'));
+$('copy').addEventListener('click', () => {
+  clearTimeout(t);
+  render(); // Flush a pending edit before copying its tokens.
+  void copy(masked, 'Masked text');
+});
 $('copy-restored').addEventListener('click', () => copy(restoredText, 'Restored reply'));
 $('clear').addEventListener('click', () => {
+  clearTimeout(t);
+  vault.clear();
   src.value = '';
   reply.value = '';
   $('sample-note').hidden = true;
