@@ -6,41 +6,53 @@
     <link rel="stylesheet" href="./src/ui.css" />
   </head>
   <body class="popup">
-    <header><span class="logo" aria-hidden="true"></span><h1>Veil</h1></header>
+    <header class="head">
+      <span class="logo" aria-hidden="true"></span>
+      <h1>Veil</h1>
+      <span class="tagline">Masks personal data on paste</span>
+    </header>
 
-    <section id="site" hidden>
+    <section id="site" class="card" hidden>
       <div id="site-on" hidden>
         <label class="switch">
-          <input type="checkbox" id="toggle" />
-          <span>Mask pastes on <strong id="site-name"></strong></span>
+          <span class="switch-text">Mask pastes on <strong id="site-name"></strong></span>
+          <input type="checkbox" role="switch" id="toggle" />
+          <span class="track" aria-hidden="true"></span>
         </label>
       </div>
       <div id="site-off" hidden>
-        <p>Veil is not active on <strong id="site-off-name"></strong>.</p>
-        <button id="add-site" type="button" hidden>Add this site in Options</button>
+        <p class="site-off-text"><span class="dot" aria-hidden="true"></span>Not active on <strong id="site-off-name"></strong></p>
+        <button id="add-site" class="secondary block" type="button" hidden>Add this site in Options</button>
       </div>
     </section>
 
-    <section>
+    <section class="block-section">
+      <div class="row">
+        <h2>This tab</h2>
+        <button id="clear" class="ghost sm" type="button">Clear key</button>
+      </div>
       <p id="count" class="muted"></p>
-      <div id="key-wrap" hidden>
+      <div id="key-wrap" class="table-wrap" hidden>
         <table>
           <thead><tr><th>Placeholder</th><th>Original</th></tr></thead>
           <tbody id="key"></tbody>
         </table>
       </div>
-      <button id="clear" type="button">Clear key</button>
     </section>
 
-    <section>
-      <label for="reply"><strong>Restore</strong> <span class="muted">paste the AI's reply</span></label>
+    <section class="block-section">
+      <div class="row"><h2><label for="reply">Restore a reply</label></h2></div>
+      <p class="muted">Paste the AI's answer to put the real values back.</p>
       <textarea id="reply" rows="4" placeholder="Thanks [EMAIL_1], I have…"></textarea>
-      <button id="restore" type="button">Restore and copy</button>
-      <span id="restore-status" class="muted" role="status"></span>
+      <button id="restore" class="primary block" type="button">Restore and copy</button>
+      <p id="restore-status" class="status" role="status"></p>
       <textarea id="restored" rows="4" readonly hidden aria-label="Restored text"></textarea>
     </section>
 
-    <footer><a href="#" id="options">Options</a> · nothing leaves your browser</footer>
+    <footer class="foot">
+      <a href="#" id="options">Options</a>
+      <span>Nothing leaves your browser</span>
+    </footer>
     <script type="module" src="./src/popup.ts"></script>
   </body>
 </html>
