@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Veil options</title>
+    <link rel="stylesheet" href="./src/ui.css" />
+  </head>
+  <body class="options">
+    <header><span class="logo" aria-hidden="true"></span><h1>Veil options</h1><span id="status" class="muted" role="status"></span></header>
+
+    <section>
+      <h2>What to mask</h2>
+      <div id="kinds" class="kinds"></div>
+    </section>
+
+    <section>
+      <h2>Your own words</h2>
+      <p class="muted">Names, clients, codenames. One per line or comma-separated. These are saved in Chrome sync storage with your other settings.</p>
+      <textarea id="custom" rows="5" placeholder="Meera Iyer&#10;Project Kestrel"></textarea>
+    </section>
+
+    <section>
+      <h2>Sites</h2>
+      <p class="muted">Veil masks pastes only on these sites. Adding a site asks Chrome for access to that site alone.</p>
+      <ul id="sites"></ul>
+      <form id="site-form">
+        <input id="site-input" placeholder="chat.example.com" aria-label="Site to add" />
+        <button type="submit">Add site</button>
+      </form>
+      <p id="site-msg" class="muted" role="status"></p>
+    </section>
+
+    <section>
+      <h2>Privacy</h2>
+      <p class="muted">Veil makes no network requests. Masked values live only in this tab's memory and in Chrome's session storage, which is cleared when the browser closes.</p>
+    </section>
+    <script type="module" src="./src/options.ts"></script>
+  </body>
+</html>
