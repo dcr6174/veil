@@ -1,0 +1,19 @@
+{
+  "name": "veil",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mask personal data before you paste text into an AI chat, then restore it in the reply. Runs entirely in your browser.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "check": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21",
+    "vitest": "^2.1.9"
+  }
+}
