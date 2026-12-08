@@ -102,3 +102,24 @@ describe('mask and restore', () => {
     expect(mask('a@b.co c@d.co 9876543210', v).text).toBe('[EMAIL_1] [EMAIL_2] [PHONE_1]');
   });
 });
+
+
+describe('editing and restoring earlier prompts', () => {
+  it('keeps old placeholders bound to the same person after edits and later copies', () => {
+    const vault = new Vault();
+    const alice = mask('alice@example.com', vault);
+    const bob = mask('bob@example.com', vault);
+    expect(alice.text).not.toBe(bob.text);
+    expect(vault.restore(alice.text).text).toBe('alice@example.com');
+    expect(vault.restore(bob.text).text).toBe('bob@example.com');
+  });
+  it('forgets values on clear without recycling old tokens', () => {
+    const vault = new Vault();
+    const alice = mask('alice@example.com', vault).text;
+    vault.clear();
+    const bob = mask('bob@example.com', vault).text;
+    expect(bob).not.toBe(alice);
+    expect(vault.restore(alice).text).toBe(alice);
+    expect(vault.restore(bob).text).toBe('bob@example.com');
+  });
+});
