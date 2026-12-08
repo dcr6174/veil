@@ -6,6 +6,14 @@ Veil swaps personal and secret data in your text for placeholders like `[EMAIL_1
 
 Everything runs in your browser. There is no server, no account and no analytics. Your text is never stored; only your choice of what to mask is remembered in `localStorage`.
 
+## Screenshots
+
+| Web app | Extension popup | Extension options |
+| --- | --- | --- |
+| ![Veil web app: paste, copy the masked text, paste the reply to restore](docs/screenshots/web-desktop-light.png) | ![Extension popup](docs/screenshots/ext-popup-active-light.png) | ![Extension options](docs/screenshots/ext-options-light.png) |
+
+Dark mode, mobile and other states are in [`docs/screenshots`](docs/screenshots).
+
 ## What it finds
 
 | Kind | How |

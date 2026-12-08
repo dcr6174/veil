@@ -59,6 +59,12 @@ kindsEl.innerHTML = KINDS.map(
     `<label class="chip"><input type="checkbox" data-kind="${k}" ${settings.enabled[k] === false ? '' : 'checked'}>${esc(KIND_LABELS[k])}</label>`,
 ).join('');
 custom.value = settings.custom;
+
+function renderKindsCount() {
+  const on = KINDS.filter((k) => settings.enabled[k] !== false).length;
+  $('kinds-count').textContent = `${on} of ${KINDS.length} on`;
+}
+renderKindsCount();
 src.value = SAMPLE;
 
 function render() {
@@ -75,7 +81,7 @@ function render() {
     last = m.end;
   }
   html += esc(src.value.slice(last));
-  out.innerHTML = html || '<span style="color:var(--muted)">Masked text appears here.</span>';
+  out.innerHTML = html || '<span class="placeholder">The masked version appears here as you type.</span>';
   count.textContent = r.matches.length ? `${r.matches.length} masked` : '';
 
   const rows = vault.entries();
@@ -84,13 +90,14 @@ function render() {
         .map(([t, v]) => `<tr><td>${esc(t)}</td><td>${esc(v)}</td></tr>`)
         .join('')}</tbody></table>`
     : '<p class="empty">Nothing masked yet.</p>';
+  $('vault-count').textContent = rows.length ? `${rows.length} ${rows.length === 1 ? 'value' : 'values'}` : '';
   renderRestore();
 }
 
 function renderRestore() {
   if (!reply.value.trim()) {
     restoredText = '';
-    restoredEl.innerHTML = '<span style="color:var(--muted)">The reply with real values appears here.</span>';
+    restoredEl.innerHTML = '<span class="placeholder">The reply with your real values appears here.</span>';
     return;
   }
   const r = vault.restore(reply.value);
@@ -130,6 +137,7 @@ kindsEl.addEventListener('change', (e) => {
   const box = e.target as HTMLInputElement;
   settings.enabled[box.dataset.kind as Kind] = box.checked;
   save(settings);
+  renderKindsCount();
   render();
 });
 reply.addEventListener('input', renderRestore);
