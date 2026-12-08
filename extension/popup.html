@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Veil</title>
+    <link rel="stylesheet" href="./src/ui.css" />
+  </head>
+  <body class="popup">
+    <header><span class="logo" aria-hidden="true"></span><h1>Veil</h1></header>
+
+    <section id="site" hidden>
+      <div id="site-on" hidden>
+        <label class="switch">
+          <input type="checkbox" id="toggle" />
+          <span>Mask pastes on <strong id="site-name"></strong></span>
+        </label>
+      </div>
+      <div id="site-off" hidden>
+        <p>Veil is not active on <strong id="site-off-name"></strong>.</p>
+        <button id="add-site" type="button" hidden>Add this site in Options</button>
+      </div>
+    </section>
+
+    <section>
+      <p id="count" class="muted"></p>
+      <div id="key-wrap" hidden>
+        <table>
+          <thead><tr><th>Placeholder</th><th>Original</th></tr></thead>
+          <tbody id="key"></tbody>
+        </table>
+      </div>
+      <button id="clear" type="button">Clear key</button>
+    </section>
+
+    <section>
+      <label for="reply"><strong>Restore</strong> <span class="muted">paste the AI's reply</span></label>
+      <textarea id="reply" rows="4" placeholder="Thanks [EMAIL_1], I have…"></textarea>
+      <button id="restore" type="button">Restore and copy</button>
+      <span id="restore-status" class="muted" role="status"></span>
+      <textarea id="restored" rows="4" readonly hidden aria-label="Restored text"></textarea>
+    </section>
+
+    <footer><a href="#" id="options">Options</a> · nothing leaves your browser</footer>
+    <script type="module" src="./src/popup.ts"></script>
+  </body>
+</html>
