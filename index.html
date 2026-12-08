@@ -14,103 +14,192 @@
    IDEA: a declassified document: the redaction bar is the product.
    PICTURE: the working masker itself; black bars with white placeholder labels.
    COLOUR and TYPE: paper white / ink black, one vermilion stamp accent; IBM Plex Sans + Mono.
-   LAYOUT: modest title, two panes side by side (stacked on phones), then the vault and the restore step. */
+   LAYOUT: a numbered 1-2-3 flow: paste, copy the masked text, paste the reply to restore.
+   Settings and the placeholder key sit behind disclosures so the first screen stays simple. */
 :root{color-scheme:light dark;
- --bg:light-dark(#fbfbf9,#121212);--panel:light-dark(#ffffff,#1b1b1b);--ink:light-dark(#141414,#efefea);
- --muted:light-dark(#5d5d58,#a3a39c);--line:light-dark(#dcdcd5,#34342f);--bar:light-dark(#141414,#efefea);
- --barink:light-dark(#ffffff,#141414);--stamp:#e0412b;--soft:light-dark(#f1f1ec,#232320)}
+ --bg:light-dark(#f7f7f4,#0f0f0e);--panel:light-dark(#ffffff,#181816);--ink:light-dark(#121211,#f0f0eb);
+ --muted:light-dark(#5b5b56,#a5a59e);--line:light-dark(#e3e3dc,#2c2c29);--line-2:light-dark(#cfcfc7,#3c3c38);
+ --bar:light-dark(#121211,#f0f0eb);--barink:light-dark(#ffffff,#121211);--stamp:light-dark(#c8321d,#ff6a52);
+ --soft:light-dark(#f0f0ea,#21211e);
+ --shadow:0 1px 2px light-dark(rgb(18 18 17/.05),rgb(0 0 0/.4)),0 10px 30px -12px light-dark(rgb(18 18 17/.14),rgb(0 0 0/.6));
+ --r:12px;--ease:cubic-bezier(.2,.7,.3,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(22px,3.4vw,52px) max(5vw,16px);max-width:1240px;margin:0 auto}
-header.band{padding-bottom:12px}
-h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:700;letter-spacing:-.01em}
-h1 .bar{background:var(--bar);color:var(--barink);padding:0 .18em;border-radius:3px}
-.lede{margin:0;max-width:62ch;color:var(--muted);font-size:17px}
-h2{font-size:20px;margin:0 0 4px}
-.hint{margin:0 0 12px;color:var(--muted);font-size:14px}
-.panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.pane{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
-.pane-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.pane-head strong{font-size:15px}
-.count{font:600 13px/1 "IBM Plex Mono",monospace;color:var(--stamp)}
-textarea,.out{font:15px/1.65 "IBM Plex Mono",ui-monospace,monospace;color:var(--ink);background:transparent;border:0;padding:14px;margin:0;min-height:300px;width:100%;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere}
-textarea:focus{outline:2px solid var(--stamp);outline-offset:-2px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(4vw,16px)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.brand i{width:22px;height:9px;background:var(--bar);border-radius:2px}
+.top-links{display:flex;align-items:center;gap:4px}
+.top-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:8px;transition:background-color .16s var(--ease),color .16s var(--ease)}
+.top-links a:hover{color:var(--ink);background:var(--soft)}
+
+/* intro */
+.intro{padding:40px 0 32px;max-width:760px}
+.badge{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:13px;font-weight:500;color:var(--muted);margin:0 0 20px}
+.badge svg{color:var(--stamp)}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.06;margin:0 0 16px;text-wrap:balance;font-weight:700;letter-spacing:-.025em}
+h1 .bar{background:var(--bar);color:var(--barink);padding:0 .16em;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lede{margin:0;max-width:60ch;color:var(--muted);font-size:17px}
+.lede code{font:500 .92em "IBM Plex Mono",monospace;color:var(--ink);background:var(--soft);padding:1px 5px;border-radius:4px}
+
+/* steps */
+.panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow)}
+.pane-head{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}
+.pane-head .title{flex:1;display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.step{display:inline-grid;place-items:center;width:24px;height:24px;flex:none;border-radius:5px;background:var(--bar);color:var(--barink);font:600 13px/1 "IBM Plex Mono",monospace}
+.count{font:600 13px/1 "IBM Plex Mono",monospace;color:var(--stamp);white-space:nowrap}
+textarea,.out{font:15px/1.7 "IBM Plex Mono",ui-monospace,monospace;color:var(--ink);background:transparent;border:0;padding:16px;margin:0;min-height:320px;width:100%;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea::placeholder{color:var(--muted);opacity:.8}
+textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--stamp)}
 .out mark{background:var(--bar);color:var(--barink);border-radius:3px;padding:1px 4px;font-weight:600}
-button{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
-button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-button:focus-visible,input:focus-visible,label.chip:focus-within{outline:2px solid var(--stamp);outline-offset:2px}
-.controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.placeholder{color:var(--muted)}
+
+/* buttons */
+button{font:600 15px/1 "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease),transform .16s var(--ease)}
+button:hover{background:color-mix(in srgb,var(--ink) 86%,var(--bg))}
+button:active{transform:translateY(1px)}
+button.secondary{background:var(--panel);color:var(--ink);border-color:var(--line-2)}
+button.secondary:hover{border-color:var(--muted);background:var(--panel)}
+button.ghost{background:transparent;color:var(--muted);border-color:transparent;min-height:40px;padding:0 12px}
+button.ghost:hover{background:var(--soft);color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,label.chip:focus-within{outline:2px solid var(--stamp);outline-offset:2px}
+
+/* settings row */
+.settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.field{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.field label.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.hint{margin:0 0 12px;color:var(--muted);font-size:14px}
+input[type=text]{width:100%;font:15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg);color:var(--ink);transition:border-color .16s var(--ease)}
+input[type=text]:hover{border-color:var(--muted)}
+details.field{padding:0}
+details.field>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 16px;border-radius:var(--r);font-weight:600;font-size:15px}
+details>summary::-webkit-details-marker{display:none}
+summary .sub{flex:1;color:var(--muted);font-weight:400;font-size:14px}
+summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px);transition:transform .2s var(--ease);flex:none;margin-right:4px}
+details[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+.details-body{padding:0 16px 16px}
+fieldset{border:0;padding:0;margin:0}
+legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-label.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font-size:14px;cursor:pointer;background:var(--panel)}
-label.chip input{width:16px;height:16px;accent-color:var(--stamp)}
-input[type=text]{width:100%;font:16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink)}
-.vault{width:100%;border-collapse:collapse;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.vault th,.vault td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-.vault th{font-weight:600;background:var(--soft)}
+label.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;border:1px solid var(--line-2);border-radius:999px;font-size:14px;cursor:pointer;background:var(--panel);transition:border-color .16s var(--ease),background-color .16s var(--ease)}
+label.chip:hover{border-color:var(--muted)}
+label.chip:has(input:checked){background:var(--soft)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;border:1.5px solid var(--line-2);border-radius:5px;background:var(--panel);display:grid;place-items:center;flex:none;cursor:pointer;transition:background-color .12s var(--ease),border-color .12s var(--ease)}
+input[type=checkbox]:checked{background:var(--bar);border-color:var(--bar)}
+input[type=checkbox]:checked::after{content:"";width:9px;height:5px;border-left:2px solid var(--barink);border-bottom:2px solid var(--barink);transform:rotate(-45deg) translate(1px,-1px)}
+input[type=checkbox]:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
+
+.note{font-size:14px;color:var(--muted);margin:12px 0 0}
+.note[hidden]{display:none}
+
+/* restore */
+.section{padding:48px 0 0}
+.restore-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.restore-grid>*+*{border-left:1px solid var(--line)}
+.restore-grid textarea,.restore-grid .out{min-height:200px}
+.sub-label{display:block;padding:12px 16px 0;font-size:13px;font-weight:600;color:var(--muted)}
+.vault-wrap{margin-top:16px}
+.vault{width:100%;border-collapse:collapse;font-size:14px}
+.vault th,.vault td{text-align:left;padding:10px 16px;border-top:1px solid var(--line);vertical-align:top}
+.vault th{font-weight:600;font-size:13px;color:var(--muted);background:var(--soft)}
 .vault td:first-child{font-family:"IBM Plex Mono",monospace;font-weight:600;white-space:nowrap}
 .vault td:nth-child(2){font-family:"IBM Plex Mono",monospace;overflow-wrap:anywhere}
-.empty{color:var(--muted);font-size:14px;padding:14px;border:1px dashed var(--line);border-radius:12px;margin:0}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
-.note{font-size:13px;color:var(--muted);margin:10px 0 0}
-.status{min-height:1.4em;font-size:14px;color:var(--stamp);margin:0}
-footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
-footer p{margin:0;max-width:70ch}
-@media(max-width:760px){.panes,.controls,.two{grid-template-columns:minmax(0,1fr)}textarea,.out{min-height:200px}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-family:"IBM Plex Sans",sans-serif;font-weight:400;color:var(--muted)}.stack td:empty{display:none}}
+.vault-wrap .details-body{padding:0}
+.vault-wrap .hint{padding:0 16px}
+.empty{color:var(--muted);font-size:14px;padding:16px;margin:0;border-top:1px solid var(--line)}
+
+/* status toast */
+.status{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10;margin:0;max-width:calc(100% - 32px);padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;box-shadow:var(--shadow);pointer-events:none;opacity:0;transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.status:not(:empty){opacity:1;transform:translateX(-50%) translateY(-4px)}
+
+footer{color:var(--muted);font-size:14px;margin-top:64px;border-top:1px solid var(--line)}
+footer .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+footer p{margin:0;max-width:72ch}
+footer a{color:var(--ink)}
+
+@media(max-width:860px){.panes,.settings,.restore-grid{grid-template-columns:minmax(0,1fr)}.restore-grid>*+*{border-left:0;border-top:1px solid var(--line)}textarea,.out{min-height:200px}.intro{padding:24px 0 24px}.section{padding-top:32px}}
+@media(max-width:600px){.top-links a.hide-sm{display:none}.pane-head{flex-wrap:wrap}.pane-head .title{min-width:60%}.pane-head button:not(.ghost){width:100%}.vault th,.vault td{padding:8px 12px}table{font-size:13px}}
 @media(prefers-reduced-motion:no-preference){.out mark{animation:in .35s ease both}@keyframes in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header class="band">
-  <h1>Paste into AI <span class="bar">without</span> leaking the details</h1>
-  <p class="lede">Veil swaps emails, phone numbers, card numbers, keys and names you choose for placeholders like [EMAIL_1]. Send the masked text to any AI, then paste its reply below to put the real values back. Nothing leaves this page.</p>
+<header class="wrap top">
+  <span class="brand"><i aria-hidden="true"></i>Veil</span>
+  <nav class="top-links" aria-label="Links">
+    <a class="hide-sm" href="https://github.com/dcr6174/veil#extension">Chrome extension</a>
+    <a href="https://github.com/dcr6174/veil">GitHub</a>
+  </nav>
 </header>
 
-<main>
-<section class="band" style="padding-top:12px" aria-label="Mask text">
+<main class="wrap">
+<section class="intro" aria-labelledby="title">
+  <p class="badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Runs in your browser. Nothing is sent.</p>
+  <h1 id="title">Paste into AI <span class="bar">without</span> leaking the details</h1>
+  <p class="lede">Veil hides emails, phone numbers, cards, keys and names behind placeholders like <code>[EMAIL_1]</code>. Paste the AI's reply back and the real values return.</p>
+</section>
+
+<section aria-label="Mask text">
   <div class="panes">
     <div class="pane">
-      <div class="pane-head"><strong><label for="src">Your text</label></strong><button class="ghost" id="clear" type="button">Clear</button></div>
-      <textarea id="src" spellcheck="false"></textarea>
+      <div class="pane-head"><span class="title"><span class="step">1</span><label for="src">Paste your text</label></span><button class="ghost" id="clear" type="button">Clear</button></div>
+      <textarea id="src" spellcheck="false" placeholder="Paste an email, a log, a contract…"></textarea>
     </div>
     <div class="pane">
-      <div class="pane-head"><strong>Safe to paste</strong><span class="count" id="count" aria-live="polite"></span><button id="copy" type="button">Copy masked text</button></div>
+      <div class="pane-head"><span class="title"><span class="step">2</span>Copy the masked text</span><span class="count" id="count" aria-live="polite"></span><button id="copy" type="button">Copy masked text</button></div>
       <div class="out" id="out" aria-live="polite"></div>
     </div>
   </div>
-  <p class="note" id="sample-note">The starting text is a made-up example. Replace it with your own.</p>
-  <p class="status" id="status" role="status"></p>
+  <p class="note" id="sample-note">This is a made-up example. Replace it with your own text.</p>
 
-  <div class="controls">
-    <fieldset style="border:0;padding:0;margin:0">
-      <legend><h2>What to mask</h2></legend>
-      <div class="chips" id="kinds"></div>
-    </fieldset>
-    <div>
-      <h2><label for="custom">Also mask these words</label></h2>
-      <p class="hint">Names, clients or codenames, separated by commas.</p>
-      <input type="text" id="custom" autocomplete="off">
+  <div class="settings">
+    <div class="field">
+      <label class="lbl" for="custom">Also hide these names</label>
+      <p class="hint">People, clients or codenames, separated by commas.</p>
+      <input type="text" id="custom" autocomplete="off" placeholder="Meera Iyer, Project Kestrel">
+    </div>
+    <details class="field">
+      <summary>What Veil looks for <span class="sub" id="kinds-count"></span></summary>
+      <div class="details-body">
+        <fieldset>
+          <legend>What to mask</legend>
+          <div class="chips" id="kinds"></div>
+        </fieldset>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="section" aria-label="Restore the reply">
+  <div class="pane">
+    <div class="pane-head"><span class="title"><span class="step">3</span><label for="reply">Paste the AI's reply to restore it</label></span><button class="secondary" id="copy-restored" type="button">Copy restored reply</button></div>
+    <div class="restore-grid">
+      <div><span class="sub-label" aria-hidden="true">Reply from the AI</span><textarea id="reply" spellcheck="false" placeholder="Paste a reply that mentions [EMAIL_1], [PHONE_1] and so on."></textarea></div>
+      <div><span class="sub-label">With real values</span><div class="out" id="restored" aria-live="polite"></div></div>
     </div>
   </div>
-</section>
 
-<section class="band two" aria-label="Vault and restore">
-  <div>
-    <h2>Placeholder key</h2>
-    <p class="hint">Kept only in this tab. The same value always gets the same placeholder.</p>
-    <div id="vault"></div>
-  </div>
-  <div class="pane">
-    <div class="pane-head"><strong><label for="reply">Paste the AI's reply</label></strong><button id="copy-restored" type="button">Copy restored reply</button></div>
-    <textarea id="reply" spellcheck="false" placeholder="Paste a reply that mentions [EMAIL_1], [PHONE_1] and so on."></textarea>
-    <div class="out" id="restored" style="border-top:1px solid var(--line);min-height:120px"></div>
-  </div>
+  <details class="field vault-wrap">
+    <summary>Placeholder key <span class="sub" id="vault-count"></span></summary>
+    <div class="details-body">
+      <p class="hint">Kept only in this tab. The same value always gets the same placeholder.</p>
+      <div id="vault"></div>
+    </div>
+  </details>
 </section>
+<p class="status" id="status" role="status"></p>
 </main>
 
-<footer class="band">
-  <p>Veil finds data with patterns and checksums (Luhn for cards, mod-97 for IBANs, Verhoeff for Aadhaar). Patterns miss things, such as names you have not listed or unusual formats, so read the masked text before you send it. Your text is never stored or sent anywhere; only your choices of what to mask are remembered in this browser.</p>
+<footer>
+  <div class="wrap">
+    <p>Veil finds data with patterns and checksums (Luhn for cards, mod-97 for IBANs, Verhoeff for Aadhaar). Patterns can miss names you have not listed or unusual formats, so read the masked text before you send it. Your text is never stored or sent; only your choice of what to mask is remembered in this browser.</p>
+    <a href="https://github.com/dcr6174/veil">Source on GitHub</a>
+  </div>
 </footer>
 <script type="module" src="/src/main.ts"></script>
 </body>

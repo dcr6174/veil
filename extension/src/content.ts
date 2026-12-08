@@ -204,12 +204,14 @@ function showToast(text: string, title = '', action?: { label: string; run: () =
   host.setAttribute('data-veil-toast', '');
   const root = host.attachShadow({ mode: 'open' });
   root.innerHTML = `<style>
-    .t{position:fixed;right:16px;bottom:16px;z-index:2147483647;display:flex;gap:10px;align-items:center;
-      background:#111;color:#f5f5f5;font:13px/1.3 system-ui,sans-serif;padding:8px 12px;border-radius:8px;
-      box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:360px}
-    .bar{width:14px;height:6px;background:#f5f5f5;border-radius:1px;flex:none}
-    button{all:unset;cursor:pointer;color:#9ecbff;font-weight:600}
-    button:focus-visible{outline:2px solid #9ecbff;outline-offset:2px}
+    .t{position:fixed;right:20px;bottom:20px;z-index:2147483647;display:flex;gap:10px;align-items:center;
+      background:#121211;color:#f5f5f0;font:500 14px/1.35 system-ui,-apple-system,'Segoe UI',sans-serif;
+      padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.08);
+      box-shadow:0 2px 6px rgba(0,0,0,.15),0 16px 40px -12px rgba(0,0,0,.45);max-width:380px}
+    .bar{width:16px;height:7px;background:#f5f5f0;border-radius:2px;flex:none}
+    button{all:unset;cursor:pointer;color:#ff8a75;font-weight:600;padding:2px 4px;border-radius:6px}
+    button:hover{background:rgba(255,255,255,.08)}
+    button:focus-visible{outline:2px solid #ff8a75;outline-offset:2px}
   </style><div class="t" role="status" aria-live="polite"><span class="bar"></span><span class="msg"></span></div>`;
   const box = root.querySelector('.t') as HTMLElement;
   box.title = title;

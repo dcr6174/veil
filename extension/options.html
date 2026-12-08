@@ -2,35 +2,42 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Veil options</title>
     <link rel="stylesheet" href="./src/ui.css" />
   </head>
   <body class="options">
-    <header><span class="logo" aria-hidden="true"></span><h1>Veil options</h1><span id="status" class="muted" role="status"></span></header>
+    <header class="head">
+      <span class="logo" aria-hidden="true"></span>
+      <h1>Veil options</h1>
+      <span id="status" class="saved" role="status"></span>
+    </header>
+    <p class="intro muted">Changes save automatically and sync with your Chrome profile.</p>
 
-    <section>
+    <section class="card">
       <h2>What to mask</h2>
+      <p class="muted">Everything is on by default. Turn off what you never need hidden.</p>
       <div id="kinds" class="kinds"></div>
     </section>
 
-    <section>
-      <h2>Your own words</h2>
-      <p class="muted">Names, clients, codenames. One per line or comma-separated. These are saved in Chrome sync storage with your other settings.</p>
+    <section class="card">
+      <h2><label for="custom">Your own words</label></h2>
+      <p class="muted">Names, clients, codenames. One per line or comma-separated. Saved in Chrome sync storage with your other settings.</p>
       <textarea id="custom" rows="5" placeholder="Meera Iyer&#10;Project Kestrel"></textarea>
     </section>
 
-    <section>
+    <section class="card">
       <h2>Sites</h2>
       <p class="muted">Veil masks pastes only on these sites. Adding a site asks Chrome for access to that site alone.</p>
-      <ul id="sites"></ul>
-      <form id="site-form">
-        <input id="site-input" placeholder="chat.example.com" aria-label="Site to add" />
-        <button type="submit">Add site</button>
+      <ul id="sites" class="sites"></ul>
+      <form id="site-form" class="add-site">
+        <input id="site-input" placeholder="chat.example.com" aria-label="Site to add" autocomplete="off" />
+        <button type="submit" class="primary">Add site</button>
       </form>
       <p id="site-msg" class="muted" role="status"></p>
     </section>
 
-    <section>
+    <section class="card">
       <h2>Privacy</h2>
       <p class="muted">Veil makes no network requests. Masked values live only in this tab's memory and in Chrome's session storage, which is cleared when the browser closes.</p>
     </section>
