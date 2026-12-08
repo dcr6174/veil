@@ -8,10 +8,14 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:extension": "tsc --noEmit -p extension/tsconfig.json && vite build -c vite.extension.config.ts && vite build -c vite.extension.config.ts --mode content",
+    "validate:extension": "node scripts/validate-extension.mjs",
     "test": "vitest run",
-    "check": "npm run build && npm test"
+    "check": "npm run build && npm test && npm run build:extension && npm run validate:extension",
+    "e2e:extension": "node scripts/e2e-extension.mjs"
   },
   "devDependencies": {
+    "@types/chrome": "^0.3.10",
     "typescript": "^5.9.3",
     "vite": "^5.4.21",
     "vitest": "^2.1.9"
