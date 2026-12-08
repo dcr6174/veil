@@ -50,7 +50,7 @@ export class Vault {
   clear(): void {
     this.byValue.clear();
     this.byToken.clear();
-    this.counters.clear();
+    // Never recycle token IDs in this tab, even after explicit clearing.
   }
 
   /** Put the original values back. Tolerates the brackets being dropped or escaped by the AI. */
