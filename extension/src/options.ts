@@ -36,12 +36,13 @@ function siteRow(site: string, removable: boolean): HTMLLIElement {
   li.append(name);
   if (settings.disabledSites.includes(site)) {
     const off = document.createElement('em');
-    off.textContent = ' (switched off in the popup)';
+    off.textContent = 'Switched off in the popup';
     li.append(off);
   }
   if (removable) {
     const btn = document.createElement('button');
     btn.textContent = 'Remove';
+    btn.className = 'sm';
     btn.addEventListener('click', async () => {
       await chrome.permissions.remove({ origins: originPatterns(site) }).catch(() => false);
       await save({ ...settings, sites: settings.sites.filter((s) => s !== site) });
@@ -50,7 +51,7 @@ function siteRow(site: string, removable: boolean): HTMLLIElement {
     li.append(' ', btn);
   } else {
     const tag = document.createElement('small');
-    tag.textContent = ' built in';
+    tag.textContent = 'Built in';
     li.append(tag);
   }
   return li;
