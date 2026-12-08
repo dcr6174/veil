@@ -29,6 +29,24 @@ export class Vault {
     return [...this.byToken];
   }
 
+  /**
+   * Rebuild a vault from saved entries (for example after a page reload). Counters continue
+   * after the highest number seen per kind, so new values never reuse an old placeholder.
+   */
+  static fromEntries(entries: Iterable<readonly [string, string]>): Vault {
+    const v = new Vault();
+    for (const [token, value] of entries) {
+      const m = /^\[([A-Z_]+?)_(\d+)\]$/.exec(token);
+      if (!m || typeof value !== 'string') continue;
+      const kind = m[1] as Kind;
+      const n = Number(m[2]);
+      v.byToken.set(token, value);
+      v.byValue.set(`${kind}\u0000${normalize(kind, value)}`, token);
+      v.counters.set(kind, Math.max(v.counters.get(kind) ?? 0, n));
+    }
+    return v;
+  }
+
   clear(): void {
     this.byValue.clear();
     this.byToken.clear();
