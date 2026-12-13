@@ -27,26 +27,47 @@ function start() {
 
   const active = () => siteActive(location.hostname, allSites(settings.sites), settings);
 
-  chrome.storage.sync.get(SETTINGS_KEY).then((r) => (settings = normalizeSettings(r[SETTINGS_KEY])));
+  // Never allocate tokens from an empty vault while the saved tab is still loading.
+  // A live settings notification is newer than the initial read.
+  let settingsLoaded = false;
+  let vaultLoaded = false;
+  let loadFailed = false;
+  const applySettings = (raw: unknown) => {
+    settings = normalizeSettings(raw);
+    settingsLoaded = true;
+  };
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'sync' && changes[SETTINGS_KEY]) settings = normalizeSettings(changes[SETTINGS_KEY].newValue);
+    if (area === 'sync' && changes[SETTINGS_KEY]) applySettings(changes[SETTINGS_KEY].newValue);
   });
-  send<VaultEntries>({ type: 'vault:load' }).then((entries) => {
-    if (entries?.length) {
-      // Merge in case the user pasted before the saved vault arrived.
-      vault = Vault.fromEntries([...entries, ...vault.entries()]);
-    }
-  });
+  // Even on failure, finish both reads before honoring a clear request.
+  const ready = Promise.allSettled([
+    chrome.storage.sync.get(SETTINGS_KEY).then((r) => {
+      if (!settingsLoaded) applySettings(r[SETTINGS_KEY]);
+    }),
+    send<VaultEntries>({ type: 'vault:load' }).then((entries) => {
+      if (!Array.isArray(entries)) throw new Error('Vault unavailable');
+      vault = Vault.fromEntries(entries);
+      vaultLoaded = true;
+    }),
+  ]).then((reads) => { loadFailed = reads.some((r) => r.status === 'rejected'); });
 
   const persist = () => send({ type: 'vault:save', entries: vault.entries() });
 
   window.addEventListener(
     'paste',
     (e) => {
-      if (reinjecting || !active() || !e.clipboardData) return;
+      if (reinjecting || !e.clipboardData || (settingsLoaded && !active())) return;
       const target = editableTarget(e.target);
       if (!target) return;
       const text = e.clipboardData.getData('text/plain');
+      if (!text.trim()) return;
+      if (!settingsLoaded || !vaultLoaded) {
+        // Clipboard events are synchronous. Never replay the paste into a changed selection.
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        showToast(loadFailed ? 'Veil could not load. Reload this tab before pasting.' : 'Veil is starting. Paste again in a moment.');
+        return;
+      }
       const decision = shouldMask(text, settings, vault);
       if (decision.action === 'pass') return;
 
@@ -54,6 +75,10 @@ function start() {
       e.stopImmediatePropagation();
       const { result } = decision;
       const inserted = insert(target, e.target as Node, result.text);
+      if (inserted === null) {
+        showToast('Veil could not insert masked text. Try the chat box.');
+        return;
+      }
       persist();
 
       showToast(toastText(result.matches.length), summarize(result.matches.map((m) => m.kind)), {
@@ -65,7 +90,12 @@ function start() {
   );
 
   /** Insert text at the caret. Returns the start offset for plain text fields. */
-  function insert(target: HTMLElement, origin: Node, text: string): number {
+  function insert(target: HTMLElement, origin: Node, text: string): number | null {
+    if (target instanceof HTMLInputElement && target.type === 'email') {
+      // Email inputs reject the selection APIs. Use the browser's current selection.
+      if (document.activeElement !== target || !document.execCommand('insertText', false, text)) return null;
+      return target.value.lastIndexOf(text);
+    }
     if (isTextField(target)) {
       const start = target.selectionStart ?? target.value.length;
       target.setRangeText(text, start, target.selectionEnd ?? start, 'end');
@@ -98,7 +128,8 @@ function start() {
       const r = undoInText(target.value, masked, original, start);
       if (!r) return;
       target.focus();
-      target.setRangeText(original, r.at, r.at + masked.length, 'end');
+      if (target.type === 'email') target.value = r.value;
+      else target.setRangeText(original, r.at, r.at + masked.length, 'end');
       target.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText' }));
       return;
     }
@@ -118,20 +149,23 @@ function start() {
   }
 
   chrome.runtime.onMessage.addListener((msg: Message, _sender, reply) => {
-    if (msg.type === 'vault:get') {
-      reply({ host: location.hostname, active: active(), entries: vault.entries() } satisfies TabState);
-    } else if (msg.type === 'vault:clear') {
-      vault.clear();
-      persist();
-      reply(true);
-    } else if (msg.type === 'restore') {
-      const selected = getSelection()?.toString() || msg.text;
-      const r = vault.restore(selected);
-      if (r.restored) copyText(r.text);
-      showToast(restoreToastText(r.restored));
-      reply(r);
-    }
-    return false;
+    if (msg.type !== 'vault:get' && msg.type !== 'vault:clear' && msg.type !== 'restore') return false;
+    void ready.then(() => {
+      if (msg.type === 'vault:get') {
+        reply({ host: location.hostname, active: active(), entries: vault.entries() } satisfies TabState);
+      } else if (msg.type === 'vault:clear') {
+        vault.clear();
+        persist();
+        reply(true);
+      } else if (msg.type === 'restore') {
+        const selected = getSelection()?.toString() || msg.text;
+        const r = vault.restore(selected);
+        if (r.restored) copyText(r.text);
+        showToast(restoreToastText(r.restored));
+        reply(r);
+      }
+    });
+    return true; // Keep the reply channel open until the initial read finishes.
   });
 }
 

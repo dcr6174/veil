@@ -216,20 +216,19 @@ export function detect(text: string, opts: DetectOptions = {}): Match[] {
     }
   }
 
-  // A span that fully contains another wins (a name inside an email stays part of the email);
-  // otherwise the higher-priority kind wins.
-  const contains = (a: Match, b: Match) => a.start <= b.start && a.end >= b.end && a.end - a.start > b.end - b.start;
-  found.sort(
-    (a, b) => PRIORITY[b.kind] - PRIORITY[a.kind] || b.end - b.start - (a.end - a.start) || a.start - b.start,
-  );
+  // A contained name stays part of its enclosing address. Partial overlaps
+  // must cover both spans, otherwise a suffix can escape into the copied text.
+  found.sort((a, b) => a.start - b.start || b.end - a.end || PRIORITY[b.kind] - PRIORITY[a.kind]);
   const kept: Match[] = [];
   for (const m of found) {
-    const clashes = kept.filter((k) => m.start < k.end && k.start < m.end);
-    if (!clashes.length) kept.push(m);
-    else if (clashes.every((k) => contains(m, k))) {
-      for (const k of clashes) kept.splice(kept.indexOf(k), 1);
+    const prev = kept[kept.length - 1];
+    if (!prev || m.start >= prev.end) {
       kept.push(m);
+    } else if (m.end > prev.end) {
+      if (PRIORITY[m.kind] > PRIORITY[prev.kind]) prev.kind = m.kind;
+      prev.end = m.end;
+      prev.value = text.slice(prev.start, prev.end);
     }
   }
-  return kept.sort((a, b) => a.start - b.start);
+  return kept;
 }
