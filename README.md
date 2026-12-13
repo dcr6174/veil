@@ -1,10 +1,12 @@
 # Veil
 
-**Paste into AI without leaking the details.**
+Mask sensitive details before sharing a prompt. In the web app, replace the example with `Ask Alex Doe@example.test now` and add `Alex Doe` to your custom words. The whole name and address should become one placeholder. Paste the masked text into the reply field in the same tab to recover the original.
+
+Review the masked text before copying it. Pattern matching can miss private details. Clearing the vault removes the values needed to restore earlier replies.
 
 Veil swaps personal and secret data in your text for placeholders like `[EMAIL_1]` before you paste it into ChatGPT, Claude, Gemini or any other assistant. When the reply comes back, paste it into Veil and the real values are put back.
 
-Everything runs in your browser. There is no server, no account and no analytics. Your text is never stored; only your choice of what to mask is remembered in `localStorage`.
+Everything runs in your browser. There is no server, no account and no analytics. The web app keeps message text in the tab. It saves your detection settings, including custom words, in `localStorage`. Avoid entering sensitive terms on a shared device. See the separate extension storage notes below.
 
 ## Screenshots
 
@@ -40,7 +42,7 @@ The `extension/` folder is a Chrome (Manifest V3) extension that masks on paste,
 ### Install (unpacked)
 
 ```bash
-npm install
+npm ci
 npm run build:extension      # writes dist-extension/
 npm run validate:extension   # checks the manifest and every referenced file
 ```
@@ -51,6 +53,7 @@ Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** 
 
 - On chatgpt.com, claude.ai and gemini.google.com (plus any site you add in Options), Veil listens for paste into a text box or rich editor. If the pasted text contains anything it would mask, it inserts the masked version instead and shows a small toast: *Veil masked 3 items · Undo*. Undo puts the original text back. Text with nothing to mask is pasted as normal.
 - Each tab has its own key (vault). It lives in the content script's memory and in `chrome.storage.session`, so it survives a reload of the same tab but is cleared when the browser closes or the tab is closed. Values are never written to `chrome.storage.sync` or `chrome.storage.local`.
+- If you paste before your settings and tab key finish loading, Veil stops the paste and asks you to try again. It never queues clipboard text for later. If loading fails, reload the tab and check the masked text before sending.
 - To restore, select the AI's reply and right-click **Restore Veil placeholders**: the restored text is copied to your clipboard. Or open the popup and paste the reply into **Restore**.
 - The popup shows whether Veil is on for the current site (with an on/off switch), how many values are masked in this tab, the placeholder key, and **Clear key**.
 - Options: which kinds to mask, your own words, and the site list. These settings (including your own words) are kept in `chrome.storage.sync`, so they follow your Chrome profile if Chrome sync is on.
@@ -72,12 +75,16 @@ The extension makes no network requests: there is no `fetch` in the bundle (the 
 
 `npm test` covers the paste decision (`shouldMask`), site matching, settings parsing, toast text and undo. `npm run e2e:extension` loads the built extension in Playwright Chromium (not a project dependency; it must already be installed) against a local test page served at `https://chatgpt.com/` through request routing, and checks paste masking, Undo, reload persistence, restore and the site switch.
 
+For a local browser check without installing the extension, run `npm run build:extension` and then `node --test scripts/check-content.mjs`. This uses Playwright and Chromium, with simulated Chrome storage and messages. It covers delayed startup, clearing the tab key, a site switch, rich text and email field Undo. Keep the installed-extension test for Chrome permissions and service-worker behavior.
+
 Rich editors differ. Veil hands them a synthetic paste event carrying the masked text, falling back to `insertText`. If a site changes its editor and masking stops working, please open an issue.
 
 ## Develop
 
+Use Node.js 22 and npm. Run `npm run check` after installation for the web build, tests, extension build and manifest validation.
+
 ```bash
-npm install
+npm ci
 npm run dev      # local server
 npm test         # unit tests for detection, masking, restore and the extension's paste logic
 npm run build    # static site in dist/

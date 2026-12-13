@@ -123,3 +123,11 @@ describe('editing and restoring earlier prompts', () => {
     expect(vault.restore(bob).text).toBe('bob@example.com');
   });
 });
+
+it('covers the full address when a custom phrase overlaps its beginning', () => {
+  const vault = new Vault();
+  const source = 'Ask Alex Doe@example.test now';
+  const result = mask(source, vault, { custom: ['Alex Doe'] });
+  expect(result.text).toBe('Ask [CUSTOM_1] now');
+  expect(vault.restore(result.text).text).toBe(source);
+});
